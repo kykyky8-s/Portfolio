@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "res": "Role/1",
+    "atk": 6,
+    "tips": "新兵",
+    "lockMoney": 0,
+    "type": 1,
+    "hitEff": "eff/1"
+  },
+  {
+    "id": 2,
+    "res": "Role/2",
+    "atk": 6,
+    "tips": "军官",
+    "lockMoney": 0,
+    "type": 2,
+    "hitEff": "eff/1"
+  },
+  {
+    "id": 3,
+    "res": "Role/3",
+    "atk": 5,
+    "tips": "步枪兵",
+    "lockMoney": 200,
+    "type": 2,
+    "hitEff": "eff/1"
+  },
+  {
+    "id": 4,
+    "res": "Role/4",
+    "atk": 5,
+    "tips": "机枪兵",
+    "lockMoney": 300,
+    "type": 2,
+    "hitEff": "eff/1"
+  },
+  {
+    "id": 5,
+    "res": "Role/5",
+    "atk": 6,
+    "tips": "无畏战士",
+    "lockMoney": 400,
+    "type": 2,
+    "hitEff": "eff/1"
+  },
+  {
+    "id": 6,
+    "res": "Role/6",
+    "atk": 8,
+    "tips": "终结者800",
+    "lockMoney": 500,
+    "type": 2,
+    "hitEff": "eff/1"
+  }
+]
