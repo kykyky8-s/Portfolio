@@ -31,7 +31,16 @@ public class MonsterObject : MonoBehaviour
         frontTime = 0;
 
         isDead = false;//重置死亡状态
-        
+
+        //先复位寻路 再动动画：下面 animator.Update(0f) 会立刻触发出生动画事件 BornOver，
+        //池里取出的怪 agent 还停在 Dead() 关掉的状态，那时 SetDestination 会直接报错
+        agent.enabled = true;//重置NavMesh
+        agent.ResetPath();
+        agent.Warp(transform.position);
+        agent.speed = agent.acceleration = info.moveSpeed;
+        agent.angularSpeed = info.roundSpeed;
+        agent.isStopped = false;
+
         animator.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>(info.animator);//重置状态机
         animator.Rebind();
         animator.SetBool("Dead", false);
@@ -40,13 +49,6 @@ public class MonsterObject : MonoBehaviour
 
         Collider[] cols = GetComponentsInChildren<Collider>(true);//开启碰撞盒
         for (int i = 0; i < cols.Length; i++) cols[i].enabled = true;
-
-        agent.enabled = true;//重置NavMeseh
-        agent.ResetPath();
-        agent.Warp(transform.position);
-        agent.speed = agent.acceleration = info.moveSpeed;
-        agent.angularSpeed = info.roundSpeed;
-        agent.isStopped = false;
     }
 
     public void Wound(int dmg)
@@ -81,6 +83,14 @@ public class MonsterObject : MonoBehaviour
     
     public void BornOver()//出生动画结束调用的方法 
     {
+        if (isDead) return;//出生动画还没播完就被打死 不用再寻路
+        if (MainTowerObject.Instance == null) return;//塔已经没了 等场景卸载
+        if (!agent.enabled) agent.enabled = true;//池里取出来的怪 agent 可能是关的
+        if (!agent.isOnNavMesh && !agent.Warp(transform.position))//没落在寻路网格上就走不了
+        {
+            Debug.LogWarning(name + " 出生点不在NavMesh上 这只怪会站桩 检查MonsterPoint的位置", this);
+            return;
+        }
         agent.SetDestination(MainTowerObject.Instance.transform.position);//朝目标移动
         animator.SetBool("Run", true);
     }
@@ -88,6 +98,7 @@ public class MonsterObject : MonoBehaviour
     void Update()
     {
         if (isDead) return;
+        if (MainTowerObject.Instance == null) return;//塔没了就别再找目标 等场景卸载
         
         animator.SetBool("Run", agent.velocity != Vector3.zero);//速度为0时停止移动
         if( Vector3.Distance(this.transform.position, MainTowerObject.Instance.transform.position ) < 5 && Time.time - frontTime >= monsterInfo.atkOffset)//距离 + 攻击冷却双重判定
