@@ -109,7 +109,7 @@ animator.SetIKRotation(AvatarIKGoal.RightHand, W * Quaternion.Inverse(handToFire
 
 ---
 
-## 修过的典型缺陷
+## 修复的Bug
 
 | 现象 | 根因 | 修法 |
 | --- | --- | --- |
