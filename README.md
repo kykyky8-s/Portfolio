@@ -2,7 +2,10 @@
 
 Unity 2022.3 + C# 制作的第三人称「塔防 + 割草射击」小游戏：选角色 → 进关卡 → 清怪守基地 → 建炮塔协同防守 → 结算。
 
-> 演示视频：[demo/demo.mp4](demo/demo.mp4)（49 秒实机，720p）　｜　可执行包：[Releases](https://github.com/kykyky8-s/Portfolio/releases)
+> 演示视频：[demo/demo.mp4](demo/demo.mp4)（49 秒实机，720p）　｜　立即试玩：[下载 Windows 包 v1.0](https://github.com/kykyky8-s/Portfolio/releases/tag/v1.0)（140 MB，解压即玩）
+
+> ⚠️ 本仓库是**源码快照**：`Assets/ArtRes` 里的美术资源没有完整提交（体积原因），
+> clone 下来用 Unity 打开会缺资源、跑不起来。想直接玩请下载上面的 Windows 包。
 
 ---
 
