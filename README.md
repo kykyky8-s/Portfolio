@@ -4,9 +4,6 @@ Unity 2022.3 + C# 制作的第三人称「塔防 + 割草射击」小游戏：�
 
 > 演示视频：[demo/demo.mp4](demo/demo.mp4)（49 秒实机，720p）　｜　立即试玩：[下载 Windows 包 v1.0](https://github.com/kykyky8-s/Portfolio/releases/tag/v1.0)（140 MB，解压即玩）
 
-> ⚠️ 本仓库是**源码快照**：`Assets/ArtRes` 里的美术资源没有完整提交（体积原因），
-> clone 下来用 Unity 打开会缺资源、跑不起来。想直接玩请下载上面的 Windows 包。
-
 ---
 
 ## 快速开始
@@ -90,11 +87,7 @@ animator.SetIKRotation(AvatarIKGoal.RightHand, W * Quaternion.Inverse(handToFire
 
 代价是 `Esc` 本身也在 `Gaming` 里，暂停中按 Esc 关不掉面板 —— 有意的取舍，避免同一个键既开又关的时序问题。
 
-### 6. 两个工程的合并方法论
-
-底座是成品工程，我自己的模块要增量并入。核对分四层：场景层（物体树 / 脚本 guid）、预制体层（序列化字段是否为空）、脚本层（同名不同实现以功能为准）、数据层（JSON 字段名与类型必须和 C# 类一致）。合并期最大的坑不是逻辑，是**命名与 guid**。
-
-### 7. 怪物对象池
+### 6. 怪物对象池
 
 僵尸是全场数量最多、创建销毁最频繁的对象。原来每只都走 `Instantiate` + `Destroy`，一波刷怪就是一次 GC 尖峰，帧时间明显抖一下。
 
