@@ -2,11 +2,11 @@
 
 Unity 2022.3 + C# 制作的第三人称「塔防 + 割草射击」小游戏：选角色 → 进关卡 → 清怪守基地 → 建炮塔协同防守 → 结算。
 
-> 演示视频：[demo/demo.mp4](demo/demo.mp4)（60 秒实机，720p）　｜　可执行包：[Releases](https://github.com/kykyky8-s/Portfolio/releases)
+> 演示视频：[demo/demo.mp4](demo/demo.mp4)（49 秒实机，720p）　｜　可执行包：[Releases](https://github.com/kykyky8-s/Portfolio/releases)
 
 ![实机演示](demo/preview.gif)
 
-*画面依次为：主菜单 → 进入关卡 → 第三人称移动/射击 → 建造炮塔 → 波次推进（HUD 显示安全区血量、剩余波数、金币）*
+*画面依次为：主菜单 → 游戏设置（音乐/音效）→ 选择英雄 → 第三人称清怪射击 → 建造防御塔 → 波次推进（HUD 显示安全区血量、剩余波数、金币）*
 
 
 ---
