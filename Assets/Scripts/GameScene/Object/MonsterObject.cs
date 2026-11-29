@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,8 +11,10 @@ public class MonsterObject : MonoBehaviour
     private MonsterInfo monsterInfo;
 
     private int curHp;
-    public bool isDead = false;
     private float frontTime;//攻击冷却
+    
+    public bool isDead = false;
+    public string resKey;
 
     void Awake()
     {
@@ -22,10 +25,28 @@ public class MonsterObject : MonoBehaviour
     public void InitInfo(MonsterInfo info)//读取并初始化信息
     {
         monsterInfo = info;
-        animator.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>(info.animator);//动态加载状态机
+        
+        resKey = info.res;
         curHp = info.hp;
+        frontTime = 0;
+
+        isDead = false;//重置死亡状态
+        
+        animator.runtimeAnimatorController = Resources.Load<RuntimeAnimatorController>(info.animator);//重置状态机
+        animator.Rebind();
+        animator.SetBool("Dead", false);
+        animator.SetBool("Run", false);
+        animator.Update(0f);
+
+        Collider[] cols = GetComponentsInChildren<Collider>(true);//开启碰撞盒
+        for (int i = 0; i < cols.Length; i++) cols[i].enabled = true;
+
+        agent.enabled = true;//重置NavMeseh
+        agent.ResetPath();
+        agent.Warp(transform.position);
         agent.speed = agent.acceleration = info.moveSpeed;
         agent.angularSpeed = info.roundSpeed;
+        agent.isStopped = false;
     }
 
     public void Wound(int dmg)
@@ -55,7 +76,7 @@ public class MonsterObject : MonoBehaviour
     public void DeadEvent()//死亡动画结束事件调用方法 移除对象
     {
         GameLevelMgr.Instance.RemoveMonster(this);
-        Destroy(this.gameObject);
+        MonsterPool.Instance.Release(this);
     }
     
     public void BornOver()//出生动画结束调用的方法 

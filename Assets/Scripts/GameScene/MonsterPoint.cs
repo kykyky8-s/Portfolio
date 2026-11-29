@@ -39,9 +39,8 @@ public class MonsterPoint : MonoBehaviour
     {
         MonsterInfo info = GameDataMgr.Instance.monsterInfoList[nowID - 1];//取出怪物数据
         
-        //创建预设体并初始化
-        GameObject obj = Instantiate(Resources.Load<GameObject>(info.res), this.transform.position, Quaternion.identity);
-        MonsterObject monsterObj = obj.AddComponent<MonsterObject>();
+        //从怪物池中取出怪物 池内没有时才真正创建
+        MonsterObject monsterObj = MonsterPool.Instance.GetMonster(info.res, this.transform.position, Quaternion.identity);
         monsterObj.InitInfo(info);
         
         GameLevelMgr.Instance.AddMonster(monsterObj);//记录怪物到列表中

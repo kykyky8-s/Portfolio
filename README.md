@@ -41,6 +41,7 @@ Unity 2022.3 + C# 制作的第三人称「塔防 + 割草射击」小游戏：�
 | **UI 框架** | `PanelBase` + `UIManger`，按类名从 `Resources/UI` 加载，CanvasGroup 淡入淡出 |
 | **数据层** | JSON 配表（角色/怪物/炮塔/关卡）+ 本地存档，含默认值兜底与类型校验 |
 | **关卡内经济** | 局内金币从角色剥离、归属 `GameLevelMgr`，统一由关卡管理器结算 |
+| **怪物对象池** | 按预制体路径分桶复用，池容器常驻；复用前统一复位动画/碰撞/寻路状态，消除刷怪时的 GC 尖峰 |
 | **缺陷修复** | 波次推进、命中判定、暂停/结束输入管理、UI 框架合并等 20+ 处（见下） |
 
 ---
@@ -90,6 +91,24 @@ animator.SetIKRotation(AvatarIKGoal.RightHand, W * Quaternion.Inverse(handToFire
 
 底座是成品工程，我自己的模块要增量并入。核对分四层：场景层（物体树 / 脚本 guid）、预制体层（序列化字段是否为空）、脚本层（同名不同实现以功能为准）、数据层（JSON 字段名与类型必须和 C# 类一致）。合并期最大的坑不是逻辑，是**命名与 guid**。
 
+### 7. 怪物对象池
+
+僵尸是全场数量最多、创建销毁最频繁的对象。原来每只都走 `Instantiate` + `Destroy`，一波刷怪就是一次 GC 尖峰，帧时间明显抖一下。
+
+池按预制体路径分桶（`Dictionary<string, Stack<MonsterObject>>`），池容器 `[MonsterPool]` 挂 `DontDestroyOnLoad` 常驻；`GetMonster` 优先复用，桶空了才真正实例化，`Release` 只失活不销毁。
+
+难点不在池本身，而在**复用前必须把状态复位干净**——漏一项就是"新刷出来的怪是尸体"这种玄学 bug：
+
+| 复位项 | 漏掉的后果 | 做法 |
+| --- | --- | --- |
+| `isDead` / `curHp` / 攻击冷却 | 新怪一出生就被判定为死亡，或血量是上一只的残血 | 在 `InitInfo` 里全部重置 |
+| Animator 参数与状态机 | `Rebind()` **不会清参数**，上一只的 `Dead` / `Run` 会带过来 | 换状态机后手动 `SetBool` 归位，再 `Update(0f)` 立即生效 |
+| 碰撞体 | `Dead()` 里为防尸体挡枪已全部关闭，复用后打不中 | 重新 `enabled = true` |
+| `NavMeshAgent` | 仍停在上一只死亡的位置，或被 `enabled = false` 停用 | `enabled = true` → `ResetPath()` → `Warp(transform.position)` |
+| 父节点与激活状态 | 释放时挂在池容器下且失活 | 取出时 `SetParent(null)` + `SetActive(true)`，再摆到出怪点 |
+
+释放时机也要卡准：`DeadEvent` 里必须**先** `RemoveMonster(this)` 把它从关卡怪物列表摘掉、**再** `Release`。反过来的话，下一帧遍历列表仍会拿到一只已失活的怪，直接抛空引用。
+
 ---
 
 ## 修过的典型缺陷
@@ -119,6 +138,7 @@ Assets/
 │   │   ├── GameLevelMgr.cs  关卡管理器（波次、怪物、金币、胜负）
 │   │   ├── CameraMove.cs    第三人称相机
 │   │   ├── MonsterPoint.cs  出怪点
+│   │   ├── MonsterPool.cs   怪物对象池（按预制体路径分桶）
 │   │   ├── TowerPoint.cs    塔位
 │   │   ├── UI/              GamePanel / Crosshair / TowerBtn / GameOverPanel
 │   │   └── Object/          PlayerObject / MonsterObject / TowerObject / MainTowerObject
@@ -135,7 +155,8 @@ Assets/
 
 - 关卡玩法框架、模型、动画、特效资源来自唐老狮《丧尸围城》教学工程，不是原创设计
 - 准心只有表现，尚未接入弹道散布（真实射击项目里这两者应共用同一个数）
-- 怪物未使用对象池，全靠 `Destroy`，波次密集时有 GC 尖峰
+- 怪物对象池只做了复用与状态复位，没有容量上限、也没有预热首波；波次峰值仍会创建新实例
+- 池只覆盖怪物，死亡特效与子弹仍是即用即销毁
 - 存档为明文 JSON，未做加密与版本迁移
 - 无自动化测试，逻辑验证依赖手动跑图
 - UI 点击仍由旧版 `StandaloneInputModule` 处理（`Active Input Handling` 为 `Both`）

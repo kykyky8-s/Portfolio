@@ -67,7 +67,6 @@ public class GameLevelMgr
             return min == int.MaxValue ? 0 : min;
         }
     }
-
     public void UpdatgeMaxNum(int num)//出怪点启动时上报自己有多少波
     {
         if (num > maxWaveNum) maxWaveNum = num;//几个出怪点波数一样 取一个就行
