@@ -8,6 +8,10 @@ Unity 2022.3 + C# 制作的第三人称「塔防 + 割草射击」小游戏：�
 
 ## 快速开始
 
+> ⚠️ **本仓库不含完整美术资源**（`Assets/ArtRes` 因体积原因未全部提交），直接 clone 打开会缺资源、跑不起来。
+> 想直接玩请下载 [Releases 里的 Windows 包](https://github.com/kykyky8-s/Portfolio/releases/tag/v1.0)（140 MB，解压即运行）。
+> 下面三步适用于**本机已有完整工程**的情况。
+
 1. 用 **Unity 2022.3.62f3c1** 打开本工程（`Unity Hub → Add project from disk`）
 2. 打开场景 `Assets/Scenes/BeginScene.unity`
 3. 点 Play
