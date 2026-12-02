@@ -107,10 +107,6 @@ animator.SetIKRotation(AvatarIKGoal.RightHand, W * Quaternion.Inverse(handToFire
 | `NavMeshAgent` | 仍停在上一只死亡的位置，或被 `enabled = false` 停用 | `enabled = true` → `ResetPath()` → `Warp(transform.position)` |
 | 父节点与激活状态 | 释放时挂在池容器下且失活 | 取出时 `SetParent(null)` + `SetActive(true)`，再摆到出怪点 |
 
-释放时机也要卡准：`DeadEvent` 里必须**先** `RemoveMonster(this)` 把它从关卡怪物列表摘掉、**再** `Release`。反过来的话，下一帧遍历列表仍会拿到一只已失活的怪，直接抛空引用。
-
-还有一个很隐蔽的点：池容器是 `DontDestroyOnLoad` 的，从池里取出的怪如果只 `SetParent(null)`，它**仍然属于那个常驻场景**——`SetParent` 只改父子关系、不改对象所属的 scene。于是切关卡时它不会被销毁，变成满地图游荡的残留对象。正解是取出时 `SceneManager.MoveGameObjectToScene` 搬回当前场景，同时池在 `sceneLoaded` 时整体清空，避免跨关累积。
-
 ---
 
 ## 修复的Bug
